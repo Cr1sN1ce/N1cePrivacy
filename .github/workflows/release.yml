@@ -2,6 +2,10 @@ name: Release
 on:
   push:
     tags: ['v*']
+    branches: [feature/gecko-support]
+    paths: ['.github/workflows/release.yml']
+env:
+  RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || 'v1.1.0' }}
 permissions:
   contents: read
 jobs:
@@ -11,12 +15,14 @@ jobs:
       NO_UPDATE_NOTIFIER: '1'
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
       - name: Check version tag
-        run: node -e "if (process.env.GITHUB_REF_NAME !== 'v' + require('./package.json').version) process.exit(1)"
+        run: node -e "if (process.env.RELEASE_TAG !== 'v' + require('./package.json').version) process.exit(1)"
       - run: npm ci
       - run: npm run lint
       - run: npm run validate
@@ -51,4 +57,4 @@ jobs:
       - name: Create draft with release artifacts
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" release/* --repo "$GITHUB_REPOSITORY" --verify-tag --draft --generate-notes
+        run: gh release create "$RELEASE_TAG" release/* --repo "$GITHUB_REPOSITORY" --verify-tag --draft --generate-notes
