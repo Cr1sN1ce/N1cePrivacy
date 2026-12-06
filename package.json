@@ -1,0 +1,26 @@
+{
+  "name": "n1ceprivacy",
+  "version": "1.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "clean": "node scripts/clean.mjs",
+    "validate": "node scripts/validate.mjs",
+    "build": "node scripts/build.mjs",
+    "build:chromium": "node scripts/build.mjs chromium",
+    "build:gecko": "node scripts/build.mjs gecko",
+    "test": "node --test tests/unit/*.test.mjs tests/integration/*.test.mjs",
+    "lint": "node --check src/inject.js",
+    "package": "node scripts/package.mjs",
+    "lint:gecko": "node scripts/lint-gecko.mjs",
+    "test:browser": "node tests/integration/browser.mjs",
+    "sign:gecko": "node scripts/sign.mjs"
+  },
+  "devDependencies": {
+    "fflate": "0.8.3",
+    "playwright-core": "1.65.2",
+    "web-ext": "10.9.0"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "N1cePrivacy",
+  "description": "Controls browser page visibility signals.",
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["inject.js"],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "all_frames": true
+    }
+  ]
+}
