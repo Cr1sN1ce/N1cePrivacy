@@ -38,7 +38,8 @@ jobs:
           if [[ -n "$AMO_JWT_ISSUER" && -n "$AMO_JWT_SECRET" ]]; then
             npm run sign:gecko
           else
-            echo 'Gecko XPI signature PENDING' >> "$GITHUB_STEP_SUMMARY"
+            echo 'Set AMO_JWT_ISSUER and AMO_JWT_SECRET as repository Actions secrets.' >&2
+            exit 1
           fi
       - uses: actions/upload-artifact@v4
         with:
@@ -57,4 +58,13 @@ jobs:
       - name: Create draft with release artifacts
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$RELEASE_TAG" release/* --repo "$GITHUB_REPOSITORY" --verify-tag --draft --generate-notes
+        run: |
+          if draft=$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft); then
+            if [[ "$draft" != true ]]; then
+              echo 'The existing release is published.' >&2
+              exit 1
+            fi
+            gh release upload "$RELEASE_TAG" release/* --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$RELEASE_TAG" release/* --repo "$GITHUB_REPOSITORY" --verify-tag --draft --generate-notes
+          fi
